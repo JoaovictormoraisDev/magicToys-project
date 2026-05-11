@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Griffy&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css?v=6">
+    <title>MagicToys</title>
+<style>
+        :root { --mt-primary: #572063; --mt-bg: #f8f5fb; --mt-shadow: 0 10px 25px rgba(87,32,99,.15); }
+        .auth-overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); opacity:0; visibility:hidden; pointer-events:none; transition:.25s ease; z-index:900}
+        .auth-overlay.active{opacity:1; visibility:visible; pointer-events:auto}
+        .auth-modal{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden; pointer-events:none; z-index:901}
+        .auth-modal.active{opacity:1; visibility:visible; pointer-events:auto}
+        .auth-card{width:min(92vw,580px); background:#fff; border-radius:20px; box-shadow:var(--mt-shadow); overflow:hidden; transform:translateY(20px) scale(.98); opacity:0; transition:.3s ease; pointer-events:none}
+        .auth-modal.active .auth-card{transform:translateY(0) scale(1); opacity:1; pointer-events:auto}
+        .auth-header{background:linear-gradient(135deg,#6b2b79,var(--mt-primary)); color:#fff; padding:20px 24px; display:flex; align-items:center; justify-content:space-between}
+        .auth-title{font-family:"Griffy",system-ui,sans-serif; font-size:1.5rem; letter-spacing:.5px}
+        .auth-close{background:rgba(255,255,255,.15); border:none; color:#fff; width:36px; height:36px; border-radius:10px; cursor:pointer}
+        .auth-tabs{display:flex; gap:8px; padding:14px 16px; background:var(--mt-bg); border-bottom:1px solid #eee}
+        .auth-tab{flex:1; background:#fff; border:1px solid #eee; border-radius:12px; padding:12px; font-weight:600; color:var(--mt-primary); cursor:pointer; transition:.2s}
+        .auth-tab.active{background:var(--mt-primary); color:#fff; border-color:transparent}
+        .auth-body{padding:18px 22px 22px}
+        .auth-form{display:grid; gap:12px}
+        .auth-input{display:flex; align-items:center; gap:10px; border:1px solid #e6d9ea; border-radius:12px; padding:12px 14px; background:#fff}
+        .auth-input input{border:none; outline:none; width:100%; font-size:14px}
+        .auth-actions{display:flex; align-items:center; justify-content:space-between; margin-top:10px}
+        .auth-cta{background:var(--mt-primary); color:#fff; border:none; padding:12px 16px; border-radius:12px; font-weight:700; cursor:pointer; box-shadow:var(--mt-shadow)}
+        .auth-link{background:transparent; border:none; color:var(--mt-primary); font-weight:600; cursor:pointer}
+        .small-text{font-size:12px; color:#6b6180}
+        .auth-msg{padding:10px 12px; border-radius:10px; margin:6px 0; font-size:13px; display:none}
+        .auth-msg.show{display:block}
+        .auth-msg.success{background:#eaf7ea; color:#1e7e34; border:1px solid #c7e6c9}
+        .auth-msg.error{background:#fdeaea; color:#b02a37; border:1px solid #f5c2c7}
+        @media (max-width:420px){.auth-header{padding:16px 18px}.auth-title{font-size:1.25rem}}
+    </style>
+</head>
+<body>
+    <div id="overlay"></div>
+    <header>
+        <h2><a href="#" class="logo">MagicToys</a></h2>
+        <input class="busca" type="text" placeholder="Busque sua diversao">
+        <div class="botao-header">
+
+        <button class="conta" type="button" id="abrir-auth" title="Entrar">
+            <svg width="25" height="25" viewBox="0 0 28 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M26 28.5V25.5C26 23.9087 25.3679 22.3826 24.2426 21.2574C23.1174 20.1321 21.5913 19.5 20 19.5H8C6.4087 19.5 4.88258 20.1321 3.75736 21.2574C2.63214 22.3826 2 23.9087 2 25.5V28.5M20 7.5C20 10.8137 17.3137 13.5 14 13.5C10.6863 13.5 8 10.8137 8 7.5C8 4.18629 10.6863 1.5 14 1.5C17.3137 1.5 20 4.18629 20 7.5Z" stroke="#572063" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <button class="carrinho" id="abrir-carrinho">
+            <svg width="25" height="25" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 2H6.36364L9.28727 17.3029C9.38703 17.829 9.66026 18.3017 10.0591 18.6381C10.458 18.9744 10.9571 19.1531 11.4691 19.1429H22.0727C22.5847 19.1531 23.0838 18.9744 23.4827 18.6381C23.8816 18.3017 24.1548 17.829 24.2545 17.3029L26 7.71429H7.45455M11.8182 24.8571C11.8182 25.4883 11.3298 26 10.7273 26C10.1248 26 9.63636 25.4883 9.63636 24.8571C9.63636 24.226 10.1248 23.7143 10.7273 23.7143C11.3298 23.7143 11.8182 24.226 11.8182 24.8571ZM23.8182 24.8571C23.8182 25.4883 23.3298 26 22.7273 26C22.1248 26 21.6364 25.4883 21.6364 24.8571C21.6364 24.226 22.1248 23.7143 22.7273 23.7143C23.3298 23.7143 23.8182 24.226 23.8182 24.8571Z" stroke="#572063" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="badge-carrinho" class="badge">0</span>
+        </button>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#maisVendidos">Mais Vendidos</a></li>
+            <li><a href="#meninas">Meninas</a></li>
+            <li><a href="#meninos">Meninos</a></li>
+            <li><a href="#bebes">Bebes</a></li>
+        </ul>
+    </nav>
+
+
+    <main>
+        <section class="banner" aria-label="Destaques MagicToys">
+            <div class="img" id="carousel-track">
+                <article class="carousel-slide active">
+                    <video class="carousel-media" autoplay muted loop playsinline poster="assets/images/carrinho-turbo.jpg">
+                        <source src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Corgi%20Ice%20Cream%20Van%20with%20chime%20%28Music%20Box%20Toy%20Car%29.webm" type="video/webm">
+                    </video>
+                    <div class="carousel-content">
+                        <span>Brinquedos em movimento</span>
+                        <h1>Carrinhos que chamam para a corrida</h1>
+                        <p>Explore os favoritos e monte um carrinho cheio de aventuras.</p>
+                        <a href="#maisVendidos" class="carousel-cta">Ver ofertas</a>
+                    </div>
+                </article>
+
+                <article class="carousel-slide">
+                    <video class="carousel-media" autoplay muted loop playsinline poster="assets/images/boneca-fada.jpg">
+                        <source src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Dancing%20toy%20robot%20-%20Robosapien.webm" type="video/webm">
+                    </video>
+                    <div class="carousel-content">
+                        <span>Novidades divertidas</span>
+                        <h1>Presentes para brincar sem parar</h1>
+                        <p>Bonecas, robos, jogos e ideias para todas as idades.</p>
+                        <a href="#meninas" class="carousel-cta">Conhecer categorias</a>
+                    </div>
+                </article>
+
+                <article class="carousel-slide">
+                    <video class="carousel-media" autoplay muted loop playsinline poster="assets/images/quebra-cabeca-kids.jpg">
+                        <source src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Darjeeling%20toy%20train.webm" type="video/webm">
+                    </video>
+                    <div class="carousel-content">
+                        <span>Hora da imaginacao</span>
+                        <h1>Jogos e brinquedos para criar historias</h1>
+                        <p>Escolha um produto, adicione ao carrinho e continue descobrindo.</p>
+                        <a href="#meninos" class="carousel-cta">Comecar agora</a>
+                    </div>
+                </article>
+            </div>
+            <div class="controls" aria-label="Controles do carrossel">
+                <button id="prev" type="button" aria-label="Slide anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                <button id="toggle-carousel" type="button" aria-label="Pausar carrossel"><i class="fa-solid fa-pause"></i></button>
+                <button id="next" type="button" aria-label="Proximo slide"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="carousel-dots" id="carousel-dots" aria-label="Indicadores do carrossel"></div>
+        </section>
+
+        <section class="loja-controles" aria-label="Filtros de produtos">
+          <div class="filtro-grupo">
+            <button class="filtro-categoria active" type="button" data-categoria="todos">Todos</button>
+            <button class="filtro-categoria" type="button" data-categoria="maisVendidos">Mais vendidos</button>
+            <button class="filtro-categoria" type="button" data-categoria="meninas">Meninas</button>
+            <button class="filtro-categoria" type="button" data-categoria="meninos">Meninos</button>
+            <button class="filtro-categoria" type="button" data-categoria="bebes">Bebes</button>
+          </div>
+          <label class="filtro-preco">
+            <span>Preco ate</span>
+            <select id="filtro-preco">
+              <option value="todos">Qualquer valor</option>
+              <option value="50">R$ 50</option>
+              <option value="100">R$ 100</option>
+              <option value="150">R$ 150</option>
+            </select>
+          </label>
+        </section>
+        
+
+
+        <section id="maisVendidos" class="catalogo-secao mais-vendidos">
+            <h2 class="title">Mais Vendidos</h2>
+            <div class="section">
+                <div class="produtos">
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                </div>
+            </div>
+            <div class="vermais">
+                <button class="showmore" type="button" data-target="maisVendidos">Ver mais</button>
+            </div>
+        </section>
+
+        <section id="meninas" class="catalogo-secao meninas">
+            <h2 class="title">Meninas</h2>
+            <div class="section">
+                <div class="produtos">
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                </div>
+            </div>
+            <div class="vermais">
+                <button class="showmore" type="button" data-target="meninas">Ver mais</button>
+            </div>
+        </section>
+
+        <section id="meninos" class="catalogo-secao meninos">
+            <h2 class="title">Meninos</h2>
+            <div class="section">
+                <div class="produtos">
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                </div>
+            </div>
+            <div class="vermais">
+                <button class="showmore" type="button" data-target="meninos">Ver mais</button>
+            </div>
+        </section>
+
+        <section id="bebes" class="catalogo-secao bebes">
+            <h2 class="title">Bebes</h2>
+            <div class="section">
+                <div class="produtos">
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                    <div class="card hidden">
+                        <img src="assets/images/toy1.png" alt="Toy 1">
+                        <h3>Boneca Fada</h3>
+                        <span>R$ 999,99</span>
+                        <p>R$ 49,90</p>
+                        <button class="adicionar" type="button"><i class="fas fa-shopping-cart"></i> Carrinho</button>
+                    </div>
+                </div>
+            </div>
+            <div class="vermais">
+                <button class="showmore" type="button" data-target="bebes">Ver mais</button>
+            </div>
+        </section>
+
+          <div id="sidebar-carrinho" class="sidebar">
+            <div class="topCarrinho">
+              <h1 class="titulo1">
+                <svg width="25" height="25" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M2 2H6.36364L9.28727 17.3029C9.38703 17.829 9.66026 18.3017 10.0591 18.6381C10.458 18.9744 10.9571 19.1531 11.4691 19.1429H22.0727C22.5847 19.1531 23.0838 18.9744 23.4827 18.6381C23.8816 18.3017 24.1548 17.829 24.2545 17.3029L26 7.71429H7.45455M11.8182 24.8571C11.8182 25.4883 11.3298 26 10.7273 26C10.1248 26 9.63636 25.4883 9.63636 24.8571C9.63636 24.226 10.1248 23.7143 10.7273 23.7143C11.3298 23.7143 11.8182 24.226 11.8182 24.8571ZM23.8182 24.8571C23.8182 25.4883 23.3298 26 22.7273 26C22.1248 26 21.6364 25.4883 21.6364 24.8571C21.6364 24.226 22.1248 23.7143 22.7273 23.7143C23.3298 23.7143 23.8182 24.226 23.8182 24.8571Z" stroke="#572063" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                MEU CARRINHO
+                <button id="fechar-carrinho" class="fechar"><i class="fas fa-times"></i></button>
+              </h1>
+              <hr class="linha">  
+            </div>
+          
+            <ul id="lista-carrinho">
+              <li id="carrinho-vazio">
+                <i class="fas fa-shopping-cart"></i>
+                <p>Seu carrinho esta vazio</p>
+                <button class="continuar-comprando" id="sair-carrinho">Continuar comprando</button>
+              </li>
+            </ul>
+            
+            <div id="carrinho-footer" class="footer-carrinho">
+              <p id="total-carrinho">Total: R$ 0,00</p>
+              <button id="botao-finalizar">Finalizar Compra</button>
+              <button id="botao-limpar-carrinho" class="continuar-comprando1" type="button">Limpar Carrinho</button>
+              <button id="botao-continuar" class="continuar-comprando1">Continuar Comprando</button>
+            </div>
+          </div>
+
+          <aside id="sidebar-perfil" class="sidebar sidebar-perfil" aria-hidden="true">
+            <div class="perfil-topo">
+              <div class="perfil-titulo">
+                <i class="fa-regular fa-user"></i>
+                <span>Minha conta</span>
+              </div>
+              <button id="fechar-perfil" class="fechar-perfil" type="button" aria-label="Fechar perfil">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div class="perfil-card">
+              <div class="perfil-avatar" id="perfil-avatar">U</div>
+              <h2 id="perfil-nome">Usuario</h2>
+              <p id="perfil-email">email@exemplo.com</p>
+            </div>
+
+            <div class="perfil-dados">
+              <div class="perfil-info">
+                <span>Codigo</span>
+                <strong id="perfil-id">-</strong>
+              </div>
+              <div class="perfil-info">
+                <span>Conta criada em</span>
+                <strong id="perfil-data">-</strong>
+              </div>
+            </div>
+
+            <button id="botao-sair-conta" class="botao-sair-conta" type="button">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              Sair da conta
+            </button>
+          </aside>
+
+          <div id="produto-modal" class="produto-modal" aria-hidden="true">
+            <div class="produto-modal-card" role="dialog" aria-modal="true" aria-labelledby="produto-modal-nome">
+              <button id="fechar-produto-modal" class="modal-close" type="button" aria-label="Fechar produto">
+                <i class="fas fa-times"></i>
+              </button>
+              <div class="produto-modal-img-wrap">
+                <img id="produto-modal-img" src="assets/images/toy1.png" alt="">
+              </div>
+              <div class="produto-modal-info">
+                <span id="produto-modal-categoria" class="produto-chip">Categoria</span>
+                <h2 id="produto-modal-nome">Produto</h2>
+                <p id="produto-modal-desc">Descricao do produto.</p>
+                <div class="produto-modal-precos">
+                  <span id="produto-modal-antigo">R$ 0,00</span>
+                  <strong id="produto-modal-preco">R$ 0,00</strong>
+                </div>
+                <p id="produto-modal-estoque" class="produto-estoque">Estoque disponivel</p>
+                <button id="produto-modal-add" class="produto-modal-add" type="button">
+                  <i class="fas fa-shopping-cart"></i>
+                  Adicionar ao carrinho
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="checkout-modal" class="produto-modal" aria-hidden="true">
+            <div class="checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+              <button id="fechar-checkout" class="modal-close" type="button" aria-label="Fechar checkout">
+                <i class="fas fa-times"></i>
+              </button>
+              <h2 id="checkout-title">Finalizar pedido</h2>
+              <p class="checkout-resumo" id="checkout-resumo">Revise seus dados para concluir a compra.</p>
+              <form id="checkout-form" class="checkout-form">
+                <label>
+                  Nome completo
+                  <input id="checkout-nome" type="text" required>
+                </label>
+                <label>
+                  Telefone
+                  <input id="checkout-telefone" type="tel" required>
+                </label>
+                <label>
+                  Endereco de entrega
+                  <textarea id="checkout-endereco" rows="3" required></textarea>
+                </label>
+                <label>
+                  Observacao
+                  <textarea id="checkout-observacao" rows="2"></textarea>
+                </label>
+                <button class="checkout-submit" type="submit">Confirmar pedido</button>
+              </form>
+            </div>
+          </div>
+
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+          
+        
+          <!-- Botão para abrir login -->
+          
+        
+        <button id="btnTopo"><i class="fa-solid fa-angle-up"></i></button>
+
+        <!-- Modal de Autenticação (Login/Cadastro) -->
+        <div id="auth-overlay" class="auth-overlay"></div>
+        <div id="auth-modal" class="auth-modal" aria-hidden="true">
+          <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+            <div class="auth-header">
+              <div class="auth-title" id="auth-title">Sua conta</div>
+              <button class="auth-close" id="fechar-auth" aria-label="Fechar"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="auth-tabs">
+              <button class="auth-tab active" data-tab="login">Entrar</button>
+              <button class="auth-tab" data-tab="cadastro">Cadastrar</button>
+            </div>
+            <div class="auth-body">
+              <div id="auth-msg" class="auth-msg" role="alert"></div>
+              <form id="form-login" class="auth-form" autocomplete="on">
+                <label class="small-text">Email</label>
+                <div class="auth-input"><i class="fa-regular fa-envelope"></i><input id="login-email" type="email" placeholder="voce@exemplo.com" required></div>
+                <label class="small-text">Senha</label>
+                <div class="auth-input"><i class="fa-solid fa-lock"></i><input id="login-senha" type="password" placeholder="••••••••" required></div>
+                <div class="auth-actions">
+                   <button type="submit" class="auth-cta">Entrar</button>
+                   <button type="button" class="auth-link" data-go="cadastro">Criar conta</button>
+                </div>
+              </form>
+              <form id="form-cadastro" class="auth-form" style="display:none" autocomplete="on">
+                <label class="small-text">Nome</label>
+                <div class="auth-input"><i class="fa-regular fa-user"></i><input id="cadastro-nome" type="text" placeholder="Seu nome" required></div>
+                <label class="small-text">Email</label>
+                <div class="auth-input"><i class="fa-regular fa-envelope"></i><input id="cadastro-email" type="email" placeholder="voce@exemplo.com" required></div>
+                <label class="small-text">Senha</label>
+                <div class="auth-input"><i class="fa-solid fa-lock"></i><input id="cadastro-senha" type="password" placeholder="Crie uma senha" required></div>
+                <div class="auth-actions">
+                   <button type="submit" class="auth-cta">Cadastrar</button>
+                   <button type="button" class="auth-link" data-go="login">Já tenho conta</button>
+                </div>
+              </form>
+              <p class="small-text" style="margin-top:8px">Ao continuar, você concorda com os termos da MagicToys.</p>
+            </div>
+          </div>
+        </div>
+    </main>
+    
+
+    <footer>
+        <p class="c">(c) 2026 <span class="mgcty"> MagicToys.</span></p>
+        <img src="assets/images/bonziGIF.gif" alt="">
+
+        <div class="redes-sociais">
+            <i class="fa-brands fa-instagram"></i>
+            <i class="fa-brands fa-facebook"></i>
+            <i class="fa-brands fa-whatsapp"></i>
+        </div>
+    </footer>
+    <script src="assets/js/script.js?v=6"></script>
+    <script src="assets/js/auth-modal.js?v=6"></script>
+</body>
+</html>
